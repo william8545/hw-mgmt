@@ -81,7 +81,7 @@ dump_process_pid=$$
 help()
 {
 	cat <<EOF
-Usage: hw-management-bmc-generate-dump.sh [-v|--verbose] [output_tarball]
+Usage: hw-management-bmc-generate-dump.sh [-v|--verbose] [-a|--allow-process-stop] [output_tarball]
 
   Collects dmesg, /proc/interrupts, ifconfig (fallback: ip addr), i2cdetect -y
   for each bus from "i2cdetect -l | grep -v mux", CPLD dump (hw-management-bmc-cpld-dump),
@@ -91,6 +91,9 @@ Usage: hw-management-bmc-generate-dump.sh [-v|--verbose] [output_tarball]
   /var/run/hw-management/bmc/show-reset-cause so it is included with the runtime snapshot.
 
   -v, --verbose   Also collect systemd-analyze (time, blame, critical-chain); slow (~1 min).
+  -a, --allow-process-stop
+                  Accepted for compatibility with generate_dump (no-op; the BMC
+                  bundle has no process-stop-gated collection).
 
   Default output: /tmp/hw-mgmt-bmc-dump.tar.gz
 EOF
@@ -106,6 +109,13 @@ parse_args()
 			;;
 		-v | --verbose)
 			VERBOSE=1
+			;;
+		-a | --allow-process-stop)
+			# Accepted for compatibility with generate_dump, which forwards
+			# $ALLOW_PROCESS_STOP ("-a" or empty) to every HW collector. The BMC
+			# bundle has no process-stop-gated content, so this is a no-op; without
+			# this case the generic -*) branch would reject -a and abort the entire
+			# BMC dump.
 			;;
 		-*)
 			log_message err "Unknown option: $1"
